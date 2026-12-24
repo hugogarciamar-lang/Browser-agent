@@ -190,6 +190,30 @@ Each piece lists five things. **Job**: its responsibility. **In BU/BH**: where b
 | T6 | What "ready" means | **V** for what projects do | Process started ≠ DevTools answering. BU polls the `DevToolsActivePort` file or stderr `DevTools listening on ws://…` (`local.py:363-376`, loop `452-465`) `V`. BH reads `/json/version` → `webSocketDebuggerUrl` (`BH daemon.py:519`, `554`) `V`. ST's compose healthcheck polls its API with `start_period: 30s` (`docker-compose.yml:15-20`) `V`. Working definition for you: **ready = `GET /json/version` from the host returns 200 JSON with `webSocketDebuggerUrl`, AND a WebSocket connect + `Browser.getVersion` succeeds.** A "running" container can fail either one. |
 | — | `--remote-allow-origins` | **V** meaning | "Enables web socket connections from the specified origins only" (`CR content_switches.cc:578-580`). ST passes `*` (`cdp.service.ts:1165`). It matters only if your client sends an `Origin` header; Python `websockets` does not by default **A**. |
 
+### Piece 9 addition (2026-12-24): a visible, modern-looking desktop over VNC
+
+**Decision:** Chrome runs **headed** (no `--headless`) on a virtual screen that you can watch over VNC. The desktop should look modern, not like an old Linux desktop.
+
+**The stack inside the container, bottom to top** (all of it **A**: Debian bookworm package names and behaviour not yet checked by a real run):
+
+| Layer | Program (Debian package) | Job |
+|---|---|---|
+| Fake monitor | `Xvfb` (`xvfb`) | A screen in memory, e.g. `:99`, `1920x1080x24`. **Depth 24 is required**: a compositor needs it for transparency. |
+| Window manager | `xfwm4` (`xfwm4`) | Draws title bars and lets windows move, resize and maximize. Start it with **its own compositor off** (`--compositor=off`), because picom does that job. Two compositors fight. |
+| Compositor | `picom` (`picom`) | Shadows, rounded corners, fades, transparency. On Xvfb use `--backend xrender`: Xvfb usually has no GPU or OpenGL, so the `glx` backend fails. |
+| Dock | `plank` (`plank`) | A macOS-style dock. It probably needs a D-Bus session (`dbus-x11`, start it with `dbus-launch`). |
+| Look | GTK theme + icons (`arc-theme`, `papirus-icon-theme`), fonts, wallpaper (`feh --bg-fill <image>`) | xfwm4 draws no wallpaper (that is xfdesktop's job), so something else must set it. |
+| Screen sharing | `x11vnc` (`x11vnc`) | Sends the screen out on port 5900. Publish it as `127.0.0.1:5900:5900` only, and set a password. |
+| Readiness tool | `xdpyinfo` (`x11-utils`) | `xdpyinfo -display :99` succeeds only once the screen is up. |
+
+**Start order matters (the same "running ≠ ready" race as Chrome, one level down):** Xvfb → *wait until `xdpyinfo` succeeds* → D-Bus → xfwm4 → picom → plank and wallpaper → x11vnc → Chrome (`--start-maximized`, `DISPLAY=:99`) → socat. If you start xfwm4 before the screen is ready, it exits with "cannot open display". The entrypoint must still exit if **Chrome, Xvfb or socat** dies. Whether a dock or compositor crash should stop everything is your decision: write down your choice.
+
+**Costs, to know rather than to avoid:**
+- More RAM and CPU, and a bigger image. picom on xrender uses CPU for effects.
+- CDP `Page.captureScreenshot` captures **only the page**, so the desktop does not change what the agent sees in Stage A. It **does** matter later for desktop-level CUAs, which take screenshots of the whole screen: shadows, animations and the dock then become part of the observation. For a reproducible evaluation set, turn animations off or keep them fixed.
+
+**Build it in sub-stages, with one commit each:** 3a Xvfb + x11vnc + Chrome (plain, no window manager), *see it in a VNC viewer* → 3b + xfwm4 → 3c + picom → 3d + plank, theme, wallpaper.
+
 ---
 
 ## 2. ONE STEP, TRACED (browser-use, real code)
