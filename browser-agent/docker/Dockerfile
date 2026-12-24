@@ -1,9 +1,21 @@
-#Picked a Debian Linux computer inside Docker
+#Pick a Debian Linux computer inside Docker
 FROM debian:bookworm-slim
-#Installed chromium, fonts and emoji, curl, without extra recommendations
-RUN apt-get update && apt-get install chromium fonts-liberation fonts-noto-color-emoji -y --no-install-recommends curl && rm -rf /var/lib/apt/lists/*
-#Added a user and made it the default
+#xvfb (fake screen), x11vnc (screen sharing), x11-utils (gives us xdpyinfo)
+RUN apt-get update && apt-get install -y --no-install-recommends \
+      chromium fonts-liberation fonts-noto-color-emoji curl \
+      xvfb x11vnc x11-utils \
+    && rm -rf /var/lib/apt/lists/*
+
+# NEW: folder where X keeps its socket. Must be made as root, writable by everyone.
+RUN mkdir -p /tmp/.X11-unix && chmod 1777 /tmp/.X11-unix
 RUN useradd --create-home --shell /bin/bash agent
+# NEW: copy the start-up script in and make it runnable
+COPY entrypoint.sh /usr/local/bin/entrypoint.sh
+RUN chmod +x /usr/local/bin/entrypoint.sh
 USER agent
-#It runs every time I start a container with docker run. Building only prepares the box, running switches it on.
-CMD ["chromium", "--version"]
+# NEW: every program in the container draws on screen :99
+ENV DISPLAY=:99
+EXPOSE 5900
+# replaces CMD ["chromium","--version"]
+ENTRYPOINT ["/usr/local/bin/entrypoint.sh"]
+
