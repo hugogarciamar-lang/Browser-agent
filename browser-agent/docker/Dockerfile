@@ -3,7 +3,7 @@ FROM debian:bookworm-slim
 #xvfb (fake screen), x11vnc (screen sharing), x11-utils (gives us xdpyinfo)
 RUN apt-get update && apt-get install -y --no-install-recommends \
       chromium fonts-liberation fonts-noto-color-emoji curl \
-      xvfb x11vnc x11-utils \
+      xvfb x11vnc x11-utils xfwm4 dbus-x11 \
     && rm -rf /var/lib/apt/lists/*
 
 # NEW: folder where X keeps its socket. Must be made as root, writable by everyone.

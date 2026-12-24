@@ -8,5 +8,7 @@ for i in $(seq 1 50); do
 done
 xdpyinfo -display :99 >/dev/null 2>&1 || { echo "Xvfb never came up"; exit 1; }
 echo "screen :99 is ready"
+eval "$(dbus-launch --sh-syntax)"
+xfwm4 --compositor=off &
 x11vnc -display :99 -forever -shared -rfbport 5900 -passwd "$VNC_PASSWORD" -quiet &
-exec chromium --no-sandbox --no-first-run --start-maximized --window-size=1920,1080 --window-position=0,0 https://www.wikipedia.org
+exec chromium --no-sandbox --no-first-run --window-size=1280,800 --window-position=100,100 https://www.wikipedia.org
