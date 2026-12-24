@@ -15,6 +15,8 @@ COPY picom.conf /etc/picom-agent.conf
 COPY wallpaper1.png /usr/share/wallpaper1.png
 COPY entrypoint.sh /usr/local/bin/entrypoint.sh 
 RUN chmod +x /usr/local/bin/entrypoint.sh
+COPY plank/size.gschema.override /usr/share/glib-2.0/schemas/99_plank.gschema.override
+RUN /usr/lib/x86_64-linux-gnu/glib-2.0/glib-compile-schemas /usr/share/glib-2.0/schemas
 
 USER agent
 RUN mkdir -p /home/agent/.config/plank/dock1
