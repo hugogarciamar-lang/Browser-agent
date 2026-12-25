@@ -1,0 +1,17 @@
+services:
+  desktop:
+    build: .
+    image: browser-agent-desktop
+    init: true
+    shm_size: "1gb"
+    environment:
+      VNC_PASSWORD: ${VNC_PASSWORD:?put VNC_PASSWORD=... in docker/.env}
+    ports:
+      - "127.0.0.1:5900:5900"
+      - "127.0.0.1:9223:9223"
+    healthcheck:
+        test: ["CMD", "curl", "-fsS", "http://127.0.0.1:9223/json/version"]
+        interval: 5s
+        timeout: 3s
+        retries: 3
+        start_period: 30s 
