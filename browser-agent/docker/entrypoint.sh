@@ -13,6 +13,12 @@ xfconf-query -c xfwm4 -p /general/theme -n -t string -s Arc-Dark
 xfwm4 --compositor=off &
 picom --backend xrender --config /etc/picom-agent.conf &
 feh --bg-fill /usr/share/wallpaper1.png
+xrandr --setmonitor dock 1920/508x1068/286+0+0 screen
+for i in $(seq 1 50); do
+    if xprop -root _NET_SUPPORTED | grep -q _NET_ACTIVE_WINDOW; then break; fi
+    sleep 0.1
+done
+polybar --config=/etc/bar.ini top &
 plank &
 x11vnc -display :99 -forever -shared -rfbport 5900 -passwd "$VNC_PASSWORD" -quiet &
 socat TCP-LISTEN:9223,fork,reuseaddr TCP:127.0.0.1:9222 &
