@@ -15,4 +15,5 @@ picom --backend xrender --config /etc/picom-agent.conf &
 feh --bg-fill /usr/share/wallpaper1.png
 plank &
 x11vnc -display :99 -forever -shared -rfbport 5900 -passwd "$VNC_PASSWORD" -quiet &
-exec chromium --no-sandbox --no-first-run --window-size=1280,800 --window-position=100,100 https://www.wikipedia.org
+socat TCP-LISTEN:9223,fork,reuseaddr TCP:127.0.0.1:9222 &
+exec chromium --no-sandbox --no-first-run --remote-debugging-port=9222 --window-size=1280,800 --window-position=100,100 https://www.wikipedia.org
