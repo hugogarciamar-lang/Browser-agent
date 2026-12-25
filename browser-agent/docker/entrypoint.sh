@@ -1,6 +1,7 @@
 #!/bin/bash
 set -e
 : "${VNC_PASSWORD:?VNC_PASSWORD is not set. Pass it with -e VNC_PASSWORD=...}"
+rm -f /tmp/.X99-lock
 Xvfb :99 -screen 0 1920x1080x24 -nolisten tcp &
 for i in $(seq 1 50); do
     if xdpyinfo -display :99 >/dev/null 2>&1; then break; fi
