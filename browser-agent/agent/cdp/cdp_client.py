@@ -11,7 +11,7 @@ class CDP:
         self.next_id += 1
         message = {'method':method, 'id':self.next_id, 'params': params}
         if session_id:
-            message['session_id'] = session_id
+            message['sessionId'] = session_id
         self.ws.send(json.dumps(message))
         while True:
             reply = json.loads(self.ws.recv(timeout = 20))
