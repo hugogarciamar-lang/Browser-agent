@@ -1,28 +1,47 @@
-import  base64
+import base64, time
 from agent.cdp.cdp_client import CDP, evaluate
 from agent.types import ElementRef, Observation
 
-INTERACTIVE_ROLES: set[str]
-
+INTERACTIVE_ROLES: set[str] = {
+    'button', 'link',
+    'textbox', 'searchbox', 'spinbutton', 'slider',
+    'checkbox', 'radio', 'switch',
+    'combobox', 'listbox', 'option',
+    'menuitem', 'menuitemcheckbox', 'menuitemradio',
+    'tab', 'treeitem',
+}
 
 def take_screenshot(cdp: CDP, session_id: str) -> bytes:
     screenshot = cdp.call('Page.captureScreenshot', session_id, format = 'png') 
     return base64.b64decode(screenshot['data'])
 
 def get_page_info(cdp: CDP, session_id: str) -> dict:
-    reply = cdp.call('Page.getFrameTree')
+    reply = cdp.call('Page.getFrameTree', session_id)
     frame = reply['frameTree']['frame']
     return {
-        'url':
-        'title':
-        'loader_id':
+        'url': frame['url'],
+        'title': evaluate(cdp, session_id, "document.title"),
+        'loader_id': frame['loaderId'],
     }
 
 def get_ax_snapshot(cdp: CDP, session_id: str) -> tuple[str, dict[int, ElementRef]]:
-    """Accessibility.getFullAXTree, reply['nodes'].
-    Skip ignored nodes, non-interactive roles, and nodes with no backendDOMNodeId.
-    Return (text, elements). One text line per element: [7] button "Pay now"
-    elements maps backend_node_id -> ElementRef."""
+    elements = {}
+    lines = []
+    tree = cdp.call('Accessibility.getFullAXTree', session_id)
+    nodes = tree['nodes']
+    for node in nodes:
+        if node['ignored']:
+            continue
+        role = node.get('role', {}).get('value')
+        if role not in INTERACTIVE_ROLES:
+            continue
+        if 'backendDOMNodeId' not in node:
+            continue
+        backend_id = node['backendDOMNodeId']
+        name = node.get('name', {}).get('value', '')
+        lines.append(f'[{backend_id}] {role} "{name}"')
+        elements[backend_id] = ElementRef(backend_id, role, name)
+    return '\n'.join(lines), elements
 
 def observe(cdp: CDP, session_id: str, step: int) -> Observation:
-    """Call the three above and build one Observation. taken_at = time.monotonic()."""
+  
