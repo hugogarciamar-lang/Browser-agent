@@ -16,7 +16,7 @@ class CDP:
         self.ws.send(json.dumps(message))
         deadline = time.monotonic() + 20
         while time.monotonic() < deadline:
-            reply = json.loads(self.ws.recv(deadline - time.monotonic()))
+            reply = json.loads(self.ws.recv(timeout = deadline - time.monotonic()))
             if reply.get('id') == message['id']:
                 if 'error' in reply:
                     raise RuntimeError(reply['error']['message'])
