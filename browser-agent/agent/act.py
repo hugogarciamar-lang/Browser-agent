@@ -2,4 +2,6 @@ from agent.cdp.cdp_client import CDP
 
 
 def click(cdp: CDP, session_id: str, x: float, y: float) -> None:
-    """Left-click once at (x, y): press the mouse button, then release it."""
+    cdp.call('Input.dispatchMouseEvent', session_id, type='mousePressed', x=x, y=y, button='left', clickCount=1)
+    cdp.call('Input.dispatchMouseEvent', session_id, type='mouseReleased', x=x, y=y, button='left', clickCount=1)
+
