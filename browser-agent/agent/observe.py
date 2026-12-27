@@ -44,7 +44,6 @@ def get_ax_snapshot(cdp: CDP, session_id: str) -> tuple[str, dict[int, ElementRe
     return '\n'.join(lines), elements
 
 def observe(cdp: CDP, session_id: str, step: int) -> Observation:
-    """Call the three above and build one Observation. taken_at = time.monotonic()."""
     info = get_page_info(cdp, session_id)
     ax_text, elements = get_ax_snapshot(cdp, session_id)
     screenshot = take_screenshot(cdp, session_id)
