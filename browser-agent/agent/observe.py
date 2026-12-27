@@ -17,6 +17,7 @@ def get_page_info(cdp: CDP, session_id: str) -> dict:
         'title':
         'loader_id':
     }
+
 def get_ax_snapshot(cdp: CDP, session_id: str) -> tuple[str, dict[int, ElementRef]]:
     """Accessibility.getFullAXTree, reply['nodes'].
     Skip ignored nodes, non-interactive roles, and nodes with no backendDOMNodeId.
