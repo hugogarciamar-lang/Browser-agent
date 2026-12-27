@@ -4,11 +4,12 @@ import os
 import pytest
 from websockets.sync.client import connect
 
-from agent.act import click
+from agent.act import click, type_text
 from agent.cdp.cdp_client import CDP, evaluate, new_tab
 from agent.env.container import wait_ready_sync
 from agent.ground import resolve_point
 from agent.observe import observe
+from agent.types import ElementRef
 
 
 class FakeCDP:
@@ -44,3 +45,36 @@ def test_observe_ground_click_real_chrome():
         title = evaluate(cdp, tab, "document.title")
         cdp.call("Page.close", tab)
     assert title == "Paid"
+
+
+class FakeKeyboardCDP:
+    def __init__(self):
+        self.sent = []
+
+    def call(self, method, session_id=None, **params):
+        assert session_id == "TAB", f"{method} was sent without the tab's session_id"
+        self.sent.append((method, params))
+        return {}
+
+
+def test_type_text_focuses_then_writes():
+    cdp = FakeKeyboardCDP()
+    type_text(cdp, "TAB", ElementRef(9, "textbox", "Email"), "hello")
+    assert cdp.sent == [
+        ("DOM.focus", {"backendNodeId": 9}),
+        ("Input.insertText", {"text": "hello"}),
+    ]
+
+
+@pytest.mark.skipif("REAL_CHROME" not in os.environ, reason="set REAL_CHROME=1 to run")
+def test_type_text_real_chrome():
+    with connect(wait_ready_sync("http://127.0.0.1:9223"), max_size=50 * 1024 * 1024) as ws:
+        cdp = CDP(ws)
+        tab = new_tab(cdp)
+        evaluate(cdp, tab, "document.body.innerHTML = '<input aria-label=Name><input aria-label=Email>'")
+        elements = observe(cdp, tab, step=0).elements.values()
+        email = next(el for el in elements if el.name == "Email")
+        type_text(cdp, tab, email, "hello")
+        values = evaluate(cdp, tab, "[...document.querySelectorAll('input')].map(i => i.value)")
+        cdp.call("Page.close", tab)
+    assert values == ["", "hello"]
