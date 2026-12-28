@@ -19,16 +19,15 @@ def resolve_point(cdp: CDP, session_id: str, el: ElementRef) -> tuple[float, flo
         y = sum(corners[1::2]) / 4
     except RuntimeError as error:
         raise StaleElement(str(error)) from error
-
     return x, y
 
 def check_not_covered(cdp: CDP, session_id: str, el: ElementRef, x: float, y: float) -> None:
-    reply = cdp.call('DOM.resolveNode', session_id, backendNodeId=el.backend_node_id)
+    reply = cdp.call('DOM.resolveNode', session_id, backendNodeId = el.backend_node_id)
     object_id = reply['object']['objectId']
     answer = cdp.call('Runtime.callFunctionOn', session_id,
-                  objectId=object_id,
-                  functionDeclaration=IS_ON_TOP,
-                  arguments=[{'value': x}, {'value': y}],
-                  returnByValue=True)
+                  objectId = object_id,
+                  functionDeclaration = IS_ON_TOP,
+                  arguments = [{'value': x}, {'value': y}],
+                  returnByValue = True)
     if not answer['result']['value']:
         raise TargetCovered(f'{el.role} "{el.name}" is covered at ({x}, {y})')
