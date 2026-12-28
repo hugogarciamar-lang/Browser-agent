@@ -16,3 +16,10 @@ class Observation:
     elements: dict[int, ElementRef]
     screenshot_png: bytes
     taken_at: float
+
+@dataclass(frozen = True)
+class Action:
+    kind: str
+    target: int | None = None
+    text: str | None = None
+    reason: str = ""

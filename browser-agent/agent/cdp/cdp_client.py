@@ -34,7 +34,7 @@ class CDP:
                 self.events.remove(event)
                 return event
         while time.monotonic() < deadline:
-            mes = json.loads(self.ws.recv(timeout = deadline-time.monotonic()))
+            mes = json.loads(self.ws.recv(timeout = deadline - time.monotonic()))
             if mes.get('method') == method and mes.get('sessionId') == session_id:
                 return mes
             self.events.append(mes)
