@@ -65,6 +65,7 @@ TOOLS = [
 class BadDecision(Exception):
     pass
 
+
 def parse_action(message: Message, obs: Observation) -> Action:
     if message.stop_reason != 'tool_use':
         raise BadDecision(f'the reply stopped because of {message.stop_reason}, not tool_use')
@@ -79,8 +80,6 @@ def parse_action(message: Message, obs: Observation) -> Action:
 
     name = valid[0].name
     fields = valid[0].input
-
-
     try:
         if name == 'done':
             return Action(kind = name, text = fields['text'], reason = fields['reason'])
