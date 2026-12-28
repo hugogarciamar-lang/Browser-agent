@@ -1,5 +1,9 @@
 """The smallest real call to Claude. Needs API access; costs well under 1 cent."""
 import anthropic
+from dotenv import load_dotenv                       
+
+
+load_dotenv(r'C:\Users\hugog\.browser-agent.env') 
 
 client = anthropic.Anthropic()  # finds your key or sign-in by itself
 reply = client.messages.create(

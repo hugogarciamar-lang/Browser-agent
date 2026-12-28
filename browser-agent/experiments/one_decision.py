@@ -1,4 +1,4 @@
-"""Real page, real AI, ONE step. Needs Docker, API access and your decide().
+"""Real page, real AI, ONE step. Needs Docker, API access and decide().
 
 python -m experiments.one_decision "https://www.wikipedia.org" "search for headphones"
 """
@@ -6,7 +6,9 @@ import sys
 import time
 
 import anthropic
+from dotenv import load_dotenv
 from websockets.sync.client import connect
+
 
 from agent.act import click, type_text
 from agent.cdp.cdp_client import CDP, navigate, new_tab
@@ -14,6 +16,8 @@ from agent.env.container import wait_ready_sync
 from agent.ground import check_not_covered, resolve_point
 from agent.observe import observe
 from agent.plan import decide
+
+load_dotenv(r'C:\Users\hugog\.browser-agent.env')    
 
 url, task = sys.argv[1], sys.argv[2]
 with connect(wait_ready_sync("http://127.0.0.1:9223"), max_size=50 * 1024 * 1024) as ws:
