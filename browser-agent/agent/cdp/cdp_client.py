@@ -26,8 +26,6 @@ class CDP:
         raise TimeoutError(f"{method} got no reply within 20s")
 
     def wait_for_event(self, method: str, session_id: str, timeout: float = 20.0) -> dict:
-        """Return the next matching event from THIS tab.
-        Keep events that don't match. Raise TimeoutError at a total deadline."""
         deadline = time.monotonic() + timeout
         for event in self.events:
             if event.get('method') == method and event.get('sessionId') == session_id:

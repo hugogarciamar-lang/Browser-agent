@@ -99,9 +99,10 @@ def parse_action(message: Message, obs: Observation) -> Action:
         raise BadDecision(f'{name} is missing the field {error}') from error
 
 
-def decide(client: Anthropic, task: str, obs: Observation) -> Action:
+def decide(client: Anthropic, task: str, obs: Observation, history = ()) -> Action:
     image = base64.b64encode(obs.screenshot_png).decode()
-    page = f'Task: {task}\n\nURL: {obs.url}\nTitle: {obs.title}\n\nElements:\n{obs.ax_text}'
+    past = '\n'.join(history)
+    page = f'Task: {task}\n\nURL: {obs.url}\nTitle: {obs.title}\n\nElements:\n{obs.ax_text}\n\nWhat you did so far:\n{past}'
 
     message = client.messages.create(
         model = MODEL,
