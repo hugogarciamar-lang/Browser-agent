@@ -16,3 +16,10 @@ def press_key(cdp: CDP, session_id: str, key: str) -> None:
     number, text = KEYS[key]
     cdp.call('Input.dispatchKeyEvent', session_id, type = 'keyDown', key = key, code = key, windowsVirtualKeyCode = number, text = text)
     cdp.call('Input.dispatchKeyEvent', session_id, type = 'keyUp', key = key, code = key, windowsVirtualKeyCode = number)
+
+def scroll(cdp: CDP, session_id: str, direction: str) -> None:
+    if direction == 'down':
+        amount = 500
+    else:
+        amount = -500
+    cdp.call('Input.dispatchMouseEvent', session_id, type = 'mouseWheel', x = 400, y = 300, deltaX = 0, deltaY = amount)

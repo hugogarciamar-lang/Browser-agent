@@ -31,18 +31,32 @@ TOOLS = [
         },
     },
     {
-            'name': 'press_key',
-            'description': 'Press one key. It goes to the focused element, usually the box you just typed in. Use Enter to send a search or form.',
-            'strict': True,   # inputs must match the schema
-            'input_schema': {
-                'type': 'object',
-                'properties': {
-                    'key': {'type': 'string', 'enum': ['Enter', 'Tab', 'Escape', 'Backspace'], 'description': 'The key to press'},
-                    'reason': {'type': 'string', 'description': 'Why, in a few words'},
+        'name': 'press_key',
+        'description': 'Press one key. It goes to the focused element, usually the box you just typed in. Use Enter to send a search or form.',
+        'strict': True,   # inputs must match the schema
+        'input_schema': {
+            'type': 'object',
+            'properties': {
+                'key': {'type': 'string', 'enum': ['Enter', 'Tab', 'Escape', 'Backspace'], 'description': 'The key to press'},
+                'reason': {'type': 'string', 'description': 'Why, in a few words'},
                 },
-                'required': ['key', 'reason'],
-                'additionalProperties': False,
+            'required': ['key', 'reason'],
+            'additionalProperties': False,
+        },
+    },
+    {
+        'name': 'scroll',
+        'description': 'Scroll the page up or down, to read text that is not in the screenshot or to load more results. You do not need it before a click.',
+        'strict': True,   # inputs must match the schema
+        'input_schema': {
+            'type': 'object',
+            'properties': {
+                'direction' : {'type': 'string', 'enum': ['up', 'down'], 'description': 'Which way to scroll'},
+                'reason': {'type': 'string', 'description': 'Why, in a few words'},
             },
+            'required': ['direction', 'reason'],
+            'additionalProperties': False,
+        },
     },
     {
         'name': 'type_text',
@@ -100,6 +114,9 @@ def parse_action(message: Message, obs: Observation) -> Action:
         
         if name == 'press_key':
             return Action(kind = name, text = fields['key'], reason = fields['reason'])
+
+        if name == 'scroll':
+            return Action(kind = name, text = fields['direction'], reason = fields['reason'])
 
         if name not in ('click', 'type_text'):
             raise BadDecision(f'unknown tool: {name}')
