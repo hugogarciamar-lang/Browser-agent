@@ -62,11 +62,13 @@ def run(client: Anthropic, cdp: CDP, session_id: str, task: str, max_steps: int 
             name = action.text or ''
         else:
             name = obs.elements[action.target].name
+            if action.text:
+                name = f'{name}: {action.text}'
         try:
             execute(cdp, session_id, action, obs)
-            history.append(f'{action.kind} "{name}": worked')
+            history.append(f'{action.kind} "{name}": worked. Reason: {action.reason}')
         except (StaleElement, TargetCovered, RuntimeError) as error:
-            history.append(f'{action.kind} "{name}": failed: {error}')
+            history.append(f'{action.kind} "{name}": failed: {error}. Reason: {action.reason}')
         print(f'step {step}: {history[-1]}')
 
     return None

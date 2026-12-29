@@ -21,6 +21,9 @@ def click(cdp: CDP, session_id: str, x: float, y: float) -> None:
 
 def type_text(cdp: CDP, session_id: str, el: ElementRef, text: str) -> None:
     cdp.call('DOM.focus', session_id, backendNodeId = el.backend_node_id)
+    # Ctrl+A selects the old text, so the new text replaces it
+    cdp.call('Input.dispatchKeyEvent', session_id, type = 'keyDown', key = 'a', code = 'KeyA', windowsVirtualKeyCode = 65, modifiers = 2, commands = ['selectAll'])
+    cdp.call('Input.dispatchKeyEvent', session_id, type = 'keyUp', key = 'a', code = 'KeyA', windowsVirtualKeyCode = 65, modifiers = 2)
     cdp.call('Input.insertText', session_id, text = text)
 
 def press_key(cdp: CDP, session_id: str, key: str) -> None:
