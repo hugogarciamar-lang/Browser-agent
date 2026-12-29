@@ -1,6 +1,8 @@
 from agent.cdp.cdp_client import CDP
 from agent.types import ElementRef
 
+KEYS = {'Enter': (13, '\r'), 'Tab': (9, '\t'), 'Escape': (27, ''), 'Backspace': (8, '')}
+
 
 def click(cdp: CDP, session_id: str, x: float, y: float) -> None:
     cdp.call('Input.dispatchMouseEvent', session_id, type = 'mousePressed', x = x, y = y, button = 'left', clickCount = 1)
@@ -9,3 +11,8 @@ def click(cdp: CDP, session_id: str, x: float, y: float) -> None:
 def type_text(cdp: CDP, session_id: str, el: ElementRef, text: str) -> None:
     cdp.call('DOM.focus', session_id, backendNodeId = el.backend_node_id)
     cdp.call('Input.insertText', session_id, text = text)
+
+def press_key(cdp: CDP, session_id: str, key: str) -> None:
+    number, text = KEYS[key]
+    cdp.call('Input.dispatchKeyEvent', session_id, type = 'keyDown', key = key, code = key, windowsVirtualKeyCode = number, text = text)
+    cdp.call('Input.dispatchKeyEvent', session_id, type = 'keyUp', key = key, code = key, windowsVirtualKeyCode = number)

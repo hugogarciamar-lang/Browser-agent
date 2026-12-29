@@ -31,6 +31,20 @@ TOOLS = [
         },
     },
     {
+            'name': 'press_key',
+            'description': 'Press one key. It goes to the focused element, usually the box you just typed in. Use Enter to send a search or form.',
+            'strict': True,   # inputs must match the schema
+            'input_schema': {
+                'type': 'object',
+                'properties': {
+                    'key': {'type': 'string', 'enum': ['Enter', 'Tab', 'Escape', 'Backspace'], 'description': 'The key to press'},
+                    'reason': {'type': 'string', 'description': 'Why, in a few words'},
+                },
+                'required': ['key', 'reason'],
+                'additionalProperties': False,
+            },
+    },
+    {
         'name': 'type_text',
         'description': 'Type text into one element from the list. It does not press Enter.',
         'strict': True,
@@ -83,6 +97,9 @@ def parse_action(message: Message, obs: Observation) -> Action:
     try:
         if name == 'done':
             return Action(kind = name, text = fields['text'], reason = fields['reason'])
+        
+        if name == 'press_key':
+            return Action(kind = name, text = fields['key'], reason = fields['reason'])
 
         if name not in ('click', 'type_text'):
             raise BadDecision(f'unknown tool: {name}')

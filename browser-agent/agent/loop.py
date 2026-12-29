@@ -3,13 +3,17 @@ from agent.cdp.cdp_client import CDP
 from agent.types import Action, Observation
 from anthropic import Anthropic
 from agent.ground import resolve_point, check_not_covered
-from agent.act import click, type_text
+from agent.act import click, type_text, press_key
 
 from agent.observe import observe
 from agent.plan import decide, BadDecision
 from agent.ground import StaleElement, TargetCovered
 
 def execute(cdp: CDP, session_id: str, action: Action, obs: Observation) -> None:
+    if action.kind == 'press_key':
+        press_key(cdp, session_id, action.text)
+        return
+    
     el = obs.elements[action.target]
     if action.kind == 'click':
         x, y = resolve_point(cdp, session_id, el)
@@ -35,7 +39,10 @@ def run(client: Anthropic, cdp: CDP, session_id: str, task: str, max_steps: int 
         if action.kind == 'done':
             return action.text
 
-        name = obs.elements[action.target].name
+        if action.target is None:
+            name = action.text
+        else:
+            name = obs.elements[action.target].name
         try:
             execute(cdp, session_id, action, obs)
             history.append(f'{action.kind} "{name}": worked')
