@@ -101,6 +101,21 @@ TOOLS = [
         },
     },
     {
+        'name': 'select_option',
+        'description': 'Choose an option in a dropdown (a combobox in the list). Clicking or typing does not work on most dropdowns.',
+        'strict': True,
+        'input_schema': {
+            'type': 'object',
+            'properties': {
+                'element_id': {'type': 'integer', 'description': 'The number in [brackets] of the dropdown, not of the option'},
+                'option': {'type': 'string', 'description': 'The exact visible text of the option'},
+                'reason': {'type': 'string', 'description': 'Why, in a few words'},
+            },
+            'required': ['element_id', 'option', 'reason'],
+            'additionalProperties': False,
+        },
+    },
+    {
         'name': 'done',
         'description': 'Finish: the task is complete, or it cannot be completed.',
         'strict': True,
@@ -151,7 +166,7 @@ def parse_action(message: Message, obs: Observation) -> Action:
         if name == 'open_url':
             return Action(kind = name, text = fields['url'], reason = fields['reason'])
 
-        if name not in ('click', 'type_text'):
+        if name not in ('click', 'type_text', 'select_option'):
             raise BadDecision(f'unknown tool: {name}')
 
         target = fields['element_id']
@@ -160,6 +175,9 @@ def parse_action(message: Message, obs: Observation) -> Action:
 
         if name == 'click':
             return Action(kind = name, target = target, reason = fields['reason'])
+
+        if name == 'select_option':
+            return Action(kind = name, target = target, text = fields['option'], reason = fields['reason'])
         
         return Action(kind = name, target = target, text = fields['text'], reason = fields['reason'])
     

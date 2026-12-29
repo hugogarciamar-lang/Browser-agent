@@ -3,7 +3,7 @@ from agent.cdp.cdp_client import CDP
 from agent.types import Action, Observation
 from anthropic import Anthropic
 from agent.ground import resolve_point, check_not_covered
-from agent.act import click, type_text, press_key, scroll, go_back, open_url
+from agent.act import click, type_text, press_key, scroll, go_back, open_url, select_option
 
 from agent.observe import observe
 from agent.plan import decide, BadDecision
@@ -33,6 +33,9 @@ def execute(cdp: CDP, session_id: str, action: Action, obs: Observation) -> None
         click(cdp, session_id, x, y)
     elif action.kind == 'type_text':
         type_text(cdp, session_id, el, action.text)
+
+    elif action.kind == 'select_option':
+        select_option(cdp, session_id, el, action.text)
 
 
 

@@ -3,6 +3,16 @@ from agent.types import ElementRef
 
 KEYS = {'Enter': (13, '\r'), 'Tab': (9, '\t'), 'Escape': (27, ''), 'Backspace': (8, '')}
 
+SELECT_OPTION = """function(wanted) {
+    if (this.tagName !== 'SELECT') return 'this is not a simple dropdown, click it instead';
+    const options = [...this.options].filter(o => !o.disabled);
+    const found = options.find(o => o.text === wanted);
+    if (!found) return 'no such option, choose one of: ' + options.map(o => o.text).join(', ');
+    found.selected = true;
+    this.dispatchEvent(new Event('input', {bubbles: true}));
+    this.dispatchEvent(new Event('change', {bubbles: true}));
+    return '';
+}"""
 
 def click(cdp: CDP, session_id: str, x: float, y: float) -> None:
     cdp.call('Input.dispatchMouseEvent', session_id, type = 'mousePressed', x = x, y = y, button = 'left', clickCount = 1)
@@ -40,3 +50,15 @@ def open_url(cdp: CDP, session_id: str, url: str) -> None:
     answer = cdp.call('Page.navigate', session_id, url = url)
     if 'errorText' in answer:
         raise RuntimeError(answer['errorText'])
+
+def select_option(cdp: CDP, session_id: str, el: ElementRef, option: str) -> None:
+    reply = cdp.call('DOM.resolveNode', session_id, backendNodeId = el.backend_node_id)
+    object_id = reply['object']['objectId']
+    answer = cdp.call('Runtime.callFunctionOn', session_id,
+                      objectId = object_id,
+                      functionDeclaration = SELECT_OPTION,
+                      arguments = [{'value': option}],
+                      returnByValue = True)
+    problem = answer['result']['value']
+    if problem:
+        raise RuntimeError(problem)
