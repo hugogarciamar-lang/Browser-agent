@@ -84,6 +84,7 @@ def test_tools_menu_matches_parse_action():
         "go_back": {"reason"},
         "open_url": {"url", "reason"},
         "select_option": {"element_id", "option", "reason"},
+        "wait": {"reason"},
         "done": {"text", "reason"},
     }
     for tool in TOOLS:

@@ -1,5 +1,6 @@
 from agent.cdp.cdp_client import CDP
 from agent.types import ElementRef
+import time
 
 KEYS = {'Enter': (13, '\r'), 'Tab': (9, '\t'), 'Escape': (27, ''), 'Backspace': (8, '')}
 
@@ -62,3 +63,6 @@ def select_option(cdp: CDP, session_id: str, el: ElementRef, option: str) -> Non
     problem = answer['result']['value']
     if problem:
         raise RuntimeError(problem)
+
+def wait() -> None:
+    time.sleep(5)

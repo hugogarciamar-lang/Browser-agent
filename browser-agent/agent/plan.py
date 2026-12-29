@@ -116,6 +116,19 @@ TOOLS = [
         },
     },
     {
+        'name': 'wait',
+        'description': 'Wait a few seconds, when the page is still loading or looks empty. Do not use it twice in a row if nothing changes.',
+        'strict': True,   # inputs must match the schema
+        'input_schema': {
+            'type': 'object',
+            'properties': {
+                'reason': {'type': 'string', 'description': 'Why, in a few words'},
+            },
+            'required': ['reason'],
+            'additionalProperties': False,
+        },
+    },
+    {
         'name': 'done',
         'description': 'Finish: the task is complete, or it cannot be completed.',
         'strict': True,
@@ -165,6 +178,9 @@ def parse_action(message: Message, obs: Observation) -> Action:
 
         if name == 'open_url':
             return Action(kind = name, text = fields['url'], reason = fields['reason'])
+        
+        if name == 'wait':
+            return Action(kind = name, reason = fields['reason'])
 
         if name not in ('click', 'type_text', 'select_option'):
             raise BadDecision(f'unknown tool: {name}')
