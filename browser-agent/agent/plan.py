@@ -87,6 +87,20 @@ TOOLS = [
         },
     },
     {
+        'name': 'open_url',
+        'description': 'Open a web address directly. Use it to go to a site you know. Prefer clicking a link when there is one, and never guess long addresses.',
+        'strict': True,
+        'input_schema': {
+            'type': 'object',
+            'properties': {
+                'url': {'type': 'string', 'description': 'The full address, starting with https://'},
+                'reason': {'type': 'string', 'description': 'Why, in a few words'},
+            },
+            'required': ['url', 'reason'],
+            'additionalProperties': False,
+        },
+    },
+    {
         'name': 'done',
         'description': 'Finish: the task is complete, or it cannot be completed.',
         'strict': True,
@@ -134,6 +148,9 @@ def parse_action(message: Message, obs: Observation) -> Action:
         if name == 'go_back':
             return Action(kind = name, reason = fields['reason'])
 
+        if name == 'open_url':
+            return Action(kind = name, text = fields['url'], reason = fields['reason'])
+
         if name not in ('click', 'type_text'):
             raise BadDecision(f'unknown tool: {name}')
 
@@ -145,6 +162,7 @@ def parse_action(message: Message, obs: Observation) -> Action:
             return Action(kind = name, target = target, reason = fields['reason'])
         
         return Action(kind = name, target = target, text = fields['text'], reason = fields['reason'])
+    
     except KeyError as error:
         raise BadDecision(f'{name} is missing the field {error}') from error
 

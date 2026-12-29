@@ -33,3 +33,10 @@ def go_back(cdp: CDP, session_id: str) -> None:
     if previous['url'] == 'about:blank':
         raise RuntimeError("Previous page doesn't exist")
     cdp.call('Page.navigateToHistoryEntry', session_id, entryId = previous['id'])
+
+def open_url(cdp: CDP, session_id: str, url: str) -> None:
+    if not(url.startswith('https://') or url.startswith('http://')):
+        raise RuntimeError(f'{url} is not valid, it must start with https://')
+    answer = cdp.call('Page.navigate', session_id, url = url)
+    if 'errorText' in answer:
+        raise RuntimeError(answer['errorText'])

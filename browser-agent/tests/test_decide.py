@@ -82,6 +82,7 @@ def test_tools_menu_matches_parse_action():
         "press_key": {"key", "reason"},
         "scroll": {"direction", "reason"},
         "go_back": {"reason"},
+        "open_url": {"url", "reason"},
         "done": {"text", "reason"},
     }
     for tool in TOOLS:
