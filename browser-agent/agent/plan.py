@@ -59,6 +59,19 @@ TOOLS = [
         },
     },
     {
+        'name': 'go_back',
+        'description': 'Go back to the previous page, for example after opening the wrong one.',
+        'strict': True,   # inputs must match the schema
+        'input_schema': {
+            'type': 'object',
+            'properties': {
+                'reason': {'type': 'string', 'description': 'Why, in a few words'},
+            },
+            'required': ['reason'],
+            'additionalProperties': False,
+        },
+    },
+    {
         'name': 'type_text',
         'description': 'Type text into one element from the list. It does not press Enter.',
         'strict': True,
@@ -117,6 +130,9 @@ def parse_action(message: Message, obs: Observation) -> Action:
 
         if name == 'scroll':
             return Action(kind = name, text = fields['direction'], reason = fields['reason'])
+
+        if name == 'go_back':
+            return Action(kind = name, reason = fields['reason'])
 
         if name not in ('click', 'type_text'):
             raise BadDecision(f'unknown tool: {name}')

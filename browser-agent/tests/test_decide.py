@@ -81,6 +81,7 @@ def test_tools_menu_matches_parse_action():
         "type_text": {"element_id", "text", "reason"},
         "press_key": {"key", "reason"},
         "scroll": {"direction", "reason"},
+        "go_back": {"reason"},
         "done": {"text", "reason"},
     }
     for tool in TOOLS:

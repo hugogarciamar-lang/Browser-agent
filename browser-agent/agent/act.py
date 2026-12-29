@@ -23,3 +23,13 @@ def scroll(cdp: CDP, session_id: str, direction: str) -> None:
     else:
         amount = -500
     cdp.call('Input.dispatchMouseEvent', session_id, type = 'mouseWheel', x = 400, y = 300, deltaX = 0, deltaY = amount)
+
+def go_back(cdp: CDP, session_id: str) -> None:
+    history = cdp.call('Page.getNavigationHistory', session_id)
+    current = history['currentIndex']
+    if current == 0:
+        raise RuntimeError("Previous page doesn't exist")
+    previous = history['entries'][current - 1]
+    if previous['url'] == 'about:blank':
+        raise RuntimeError("Previous page doesn't exist")
+    cdp.call('Page.navigateToHistoryEntry', session_id, entryId = previous['id'])
