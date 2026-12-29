@@ -79,6 +79,12 @@ def test_tools_menu_matches_parse_action():
     assert fields == {
         "click": {"element_id", "reason"},
         "type_text": {"element_id", "text", "reason"},
+        "press_key": {"key", "reason"},
+        "scroll": {"direction", "reason"},
+        "go_back": {"reason"},
+        "open_url": {"url", "reason"},
+        "select_option": {"element_id", "option", "reason"},
+        "wait": {"reason"},
         "done": {"text", "reason"},
     }
     for tool in TOOLS:

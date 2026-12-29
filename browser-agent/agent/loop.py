@@ -3,13 +3,33 @@ from agent.cdp.cdp_client import CDP
 from agent.types import Action, Observation
 from anthropic import Anthropic
 from agent.ground import resolve_point, check_not_covered
-from agent.act import click, type_text
+from agent.act import click, type_text, press_key, scroll, go_back, open_url, select_option, wait
 
 from agent.observe import observe
 from agent.plan import decide, BadDecision
 from agent.ground import StaleElement, TargetCovered
 
 def execute(cdp: CDP, session_id: str, action: Action, obs: Observation) -> None:
+    if action.kind == 'press_key':
+        press_key(cdp, session_id, action.text)
+        return
+    
+    if action.kind == 'scroll':
+        scroll(cdp, session_id, action.text)
+        return
+
+    if action.kind == 'go_back':
+        go_back(cdp, session_id)
+        return
+    
+    if action.kind == 'open_url':
+        open_url(cdp, session_id, action.text)
+        return
+    
+    if action.kind == 'wait':
+        wait()
+        return
+    
     el = obs.elements[action.target]
     if action.kind == 'click':
         x, y = resolve_point(cdp, session_id, el)
@@ -17,6 +37,9 @@ def execute(cdp: CDP, session_id: str, action: Action, obs: Observation) -> None
         click(cdp, session_id, x, y)
     elif action.kind == 'type_text':
         type_text(cdp, session_id, el, action.text)
+
+    elif action.kind == 'select_option':
+        select_option(cdp, session_id, el, action.text)
 
 
 
@@ -35,12 +58,17 @@ def run(client: Anthropic, cdp: CDP, session_id: str, task: str, max_steps: int 
         if action.kind == 'done':
             return action.text
 
-        name = obs.elements[action.target].name
+        if action.target is None:
+            name = action.text or ''
+        else:
+            name = obs.elements[action.target].name
+            if action.text:
+                name = f'{name}: {action.text}'
         try:
             execute(cdp, session_id, action, obs)
-            history.append(f'{action.kind} "{name}": worked')
+            history.append(f'{action.kind} "{name}": worked. Reason: {action.reason}')
         except (StaleElement, TargetCovered, RuntimeError) as error:
-            history.append(f'{action.kind} "{name}": failed: {error}')
+            history.append(f'{action.kind} "{name}": failed: {error}. Reason: {action.reason}')
         print(f'step {step}: {history[-1]}')
 
     return None

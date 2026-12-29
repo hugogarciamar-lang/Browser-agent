@@ -60,10 +60,8 @@ class FakeKeyboardCDP:
 def test_type_text_focuses_then_writes():
     cdp = FakeKeyboardCDP()
     type_text(cdp, "TAB", ElementRef(9, "textbox", "Email"), "hello")
-    assert cdp.sent == [
-        ("DOM.focus", {"backendNodeId": 9}),
-        ("Input.insertText", {"text": "hello"}),
-    ]
+    assert cdp.sent[0] == ("DOM.focus", {"backendNodeId": 9})
+    assert cdp.sent[-1] == ("Input.insertText", {"text": "hello"})  # test_retype.py checks the middle
 
 
 @pytest.mark.skipif("REAL_CHROME" not in os.environ, reason="set REAL_CHROME=1 to run")
