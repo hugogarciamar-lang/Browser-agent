@@ -5,6 +5,10 @@ from anthropic import Anthropic
 from agent.ground import resolve_point, check_not_covered
 from agent.act import click, type_text
 
+from agent.observe import observe
+from agent.plan import decide, BadDecision
+from agent.ground import StaleElement, TargetCovered
+
 def execute(cdp: CDP, session_id: str, action: Action, obs: Observation) -> None:
     el = obs.elements[action.target]
     if action.kind == 'click':
@@ -17,9 +21,26 @@ def execute(cdp: CDP, session_id: str, action: Action, obs: Observation) -> None
 
 
 def run(client: Anthropic, cdp: CDP, session_id: str, task: str, max_steps: int = 15) -> str | None:
-    """Each step: wait, observe, decide, execute, add one line to the history.
-    Return the text of done, or None when the steps run out.
-    BadDecision, StaleElement, TargetCovered, RuntimeError: record and continue.
-    Any other error: let it crash."""
+    history = []
+    for step in range(max_steps):
+        time.sleep(3)
+        obs = observe(cdp, session_id, step)
+        try:
+            action = decide(client, task, obs, history)
+        except BadDecision as error:
+            history.append(f'bad decision: {error}')
+            print(f'step {step}: {history[-1]}')
+            continue
 
-    
+        if action.kind == 'done':
+            return action.text
+
+        name = obs.elements[action.target].name
+        try:
+            execute(cdp, session_id, action, obs)
+            history.append(f'{action.kind} "{name}": worked')
+        except (StaleElement, TargetCovered, RuntimeError) as error:
+            history.append(f'{action.kind} "{name}": failed: {error}')
+        print(f'step {step}: {history[-1]}')
+
+    return None
