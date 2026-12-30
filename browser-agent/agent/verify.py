@@ -1,6 +1,7 @@
 from dataclasses import dataclass
 from agent.cdp.cdp_client import CDP, evaluate
 from agent.observe import get_page_info
+import time
 
 FIELDS = """[...document.querySelectorAll('input, textarea, select')]
     .map(e => ['checkbox', 'radio'].includes(e.type) ? e.checked : e.value).join('|')"""
@@ -32,3 +33,18 @@ def what_changed(before: PageProbe, after: PageProbe) -> str:
     if before != after:
         return 'page changed'
     return 'no change'
+
+
+def wait_for_change(cdp: CDP, session_id: str, before: PageProbe, timeout: float = 3.0) -> str:
+    result = 'could not check'
+    deadline = time.monotonic() + timeout
+    while time.monotonic() < deadline:
+        try:
+            after = probe(cdp, session_id)
+            result = what_changed(before, after)
+        except RuntimeError:
+            pass
+        if result == 'new page' or result == 'page changed':
+            return result
+        time.sleep(0.2)
+    return result
