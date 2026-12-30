@@ -1,4 +1,3 @@
-import time
 from agent.cdp.cdp_client import CDP
 from agent.types import Action, Observation
 from anthropic import Anthropic
@@ -8,6 +7,10 @@ from agent.act import click, type_text, press_key, scroll, go_back, open_url, se
 from agent.observe import observe
 from agent.plan import decide, BadDecision
 from agent.ground import StaleElement, TargetCovered
+
+from agent.verify import probe, wait_for_change
+
+import time
 
 def execute(cdp: CDP, session_id: str, action: Action, obs: Observation) -> None:
     if action.kind == 'press_key':
@@ -65,8 +68,10 @@ def run(client: Anthropic, cdp: CDP, session_id: str, task: str, max_steps: int 
             if action.text:
                 name = f'{name}: {action.text}'
         try:
+            before = probe(cdp, session_id)
             execute(cdp, session_id, action, obs)
-            history.append(f'{action.kind} "{name}": worked. Reason: {action.reason}')
+            result = wait_for_change(cdp, session_id, before)
+            history.append(f'{action.kind} "{name}": {result}. Reason: {action.reason}')
         except (StaleElement, TargetCovered, RuntimeError) as error:
             history.append(f'{action.kind} "{name}": failed: {error}. Reason: {action.reason}')
         print(f'step {step}: {history[-1]}')

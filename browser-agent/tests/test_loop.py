@@ -71,7 +71,7 @@ def test_remembers_what_it_did(world):
     world.run()
     assert world.histories[0] == []
     [line] = world.histories[1]
-    for needed in ("click", "Email", "worked"):  # the name: IDs mean nothing on a new page
+    for needed in ("click", "Email", "page changed"):  # the name: IDs mean nothing on a new page
         assert needed in line
 
 
