@@ -85,7 +85,7 @@ def test_run_does_not_write_none_in_the_history(monkeypatch):
     monkeypatch.setattr(loop, "execute", lambda *args: None)
     loop.run("CLIENT", "CDP", "TAB", "task")
     [line] = seen[1]
-    assert "go_back" in line and "worked" in line and "None" not in line
+    assert "go_back" in line and "page changed" in line and "None" not in line
 
 
 @pytest.mark.skipif("REAL_CHROME" not in os.environ, reason="set REAL_CHROME=1 to run")

@@ -67,7 +67,7 @@ def test_run_writes_the_key_in_the_history(monkeypatch):
     monkeypatch.setattr(loop, "execute", lambda *args: None)
     assert loop.run("CLIENT", "CDP", "TAB", "task") == "ok"
     [line] = seen[1]
-    for needed in ("press_key", "Enter", "worked"):
+    for needed in ("press_key", "Enter", "page changed"):
         assert needed in line
 
 
