@@ -8,7 +8,7 @@ class CDP:
         self.next_id = 0
         self.events: list[dict] = []
 
-    def call(self, method: str, session_id: str | None  = None, **params) -> dict:
+    def call(self, method: str, session_id: str | None = None, **params) -> dict:
         self.next_id += 1
         message = {'method': method, 'id': self.next_id, 'params': params}
         if session_id:
